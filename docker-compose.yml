@@ -1,0 +1,36 @@
+services:
+  vpn-client:
+    image: dperson/openvpn-client
+    container_name: vpn_client
+    cap_add: [NET_ADMIN]
+    devices:
+      - "/dev/net/tun:/dev/net/tun"
+    volumes:
+      - ./conf/vpn:/vpn:ro
+    command: openvpn --config /vpn/client.ovpn --dev tun0
+    restart: always
+    healthcheck:
+      test: ["CMD", "sh", "-c", "ip addr show tun0 | grep -q 'inet '"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  cups:
+    build: .
+    container_name: cups_service
+    network_mode: "service:vpn-client"
+    privileged: true
+    env_file: .env
+    environment:
+      - CUPS_ADMIN_PASSWORD=${CUPS_ADMIN_PASSWORD:-admin}
+      - DEBUG_CAPTURE=${DEBUG_CAPTURE:-false}
+    devices:
+      - "/dev/bus/usb:/dev/bus/usb"
+    volumes:
+      - ./conf/cups/config:/etc/cups:rw
+      - ./conf/cups/logs:/var/log/cups:rw
+    restart: always
+    depends_on:
+      vpn-client:
+        condition: service_healthy

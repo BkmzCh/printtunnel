@@ -1,0 +1,14 @@
+# VPN configs
+conf/vpn/*.ovpn
+conf/vpn/*.conf
+conf/vpn/*.txt
+
+# CUPS runtime data
+conf/cups/config/*
+!conf/cups/config/.gitkeep
+conf/cups/logs/*
+!conf/cups/logs/.gitkeep
+
+# Environment
+.env
+.DS_Store
